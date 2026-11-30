@@ -108,17 +108,24 @@ fn build_common(builder: &mut Build) {
             }
         }
         ffnvcodec_paths.push(bundled_ffnvcodec_path);
-        let ffnvcodec_path = ffnvcodec_paths
-            .into_iter()
-            .find(|path| path.join("dynlink_cuda.h").is_file())
-            .unwrap_or_else(|| {
-                panic!(
-                    "dynlink_cuda.h was not found; install nv-codec-headers or add it under <codec-root>/include/ffnvcodec"
-                )
-            });
-        println!("cargo:include={}", ffnvcodec_path.display());
-        println!("cargo:rerun-if-changed={}", ffnvcodec_path.display());
-        builder.include(ffnvcodec_path);
+        let nv_codec_headers = [
+            "dynlink_cuda.h",
+            "dynlink_cuviddec.h",
+            "dynlink_loader.h",
+            "dynlink_nvcuvid.h",
+            "nvEncodeAPI.h",
+        ];
+        if let Some(path) = ffnvcodec_paths.into_iter().find(|path| {
+            nv_codec_headers
+                .iter()
+                .all(|header| path.join(header).is_file())
+        }) {
+            println!("cargo:include={}", path.display());
+            println!("cargo:rerun-if-changed={}", path.display());
+            builder
+                .include(path)
+                .define("HWCODEC_HAVE_NV_CODEC_HEADERS", None);
+        }
 
         let linux_path = _platform_path.join("linux");
         builder.include(&linux_path);

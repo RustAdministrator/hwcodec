@@ -2,12 +2,14 @@
 #include "../../log.h"
 #include <cstring>
 #include <dlfcn.h>
-#include <dynlink_cuda.h>
-#include <dynlink_loader.h>
 #include <errno.h>
 #include <exception> // Include the necessary header file
 #include <signal.h>
 #include <sys/prctl.h>
+
+#ifdef HWCODEC_HAVE_NV_CODEC_HEADERS
+#include <dynlink_cuda.h>
+#include <dynlink_loader.h>
 
 namespace
 {
@@ -69,6 +71,12 @@ int linux_support_nv()
   }
   return -1;
 }
+#else
+int linux_support_nv()
+{
+  return -1;
+}
+#endif
 
 int linux_support_amd()
 {
